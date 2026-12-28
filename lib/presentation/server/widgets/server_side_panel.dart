@@ -5,6 +5,7 @@ import '../today_orders_screen.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/responsive.dart';
+import '../../../services/theme_service.dart';
 import '../../../state/auth_provider.dart';
 
 /// Fixed-width side menu panel displayed when the hamburger icon is tapped.
@@ -137,16 +138,17 @@ class ServerSidePanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final staffProfile = ref.watch(currentStaffProfileProvider);
+    final festival = ref.watch(activeFestivalThemeProvider);
     final staffName = staffProfile?.fullName ?? 'Server Staff';
     final staffPhone = staffProfile?.phone;
     final panelWidth = Responsive.sidePanelWidth(context);
 
     return Container(
       width: panelWidth,
-      decoration: const BoxDecoration(
-        color: Color(0xFF0F2E1E),
+      decoration: BoxDecoration(
+        color: festival.primaryDark,
         border: Border(
-          right: BorderSide(color: Color(0xFF265036), width: 1),
+          right: BorderSide(color: festival.loginBorder, width: 1),
         ),
       ),
       child: Column(
@@ -155,10 +157,10 @@ class ServerSidePanel extends ConsumerWidget {
           // ─── 1. Header: Server Profile ─────────────────────────────────────
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-            decoration: const BoxDecoration(
-              color: Color(0xFF133824),
+            decoration: BoxDecoration(
+              color: festival.loginCard,
               border: Border(
-                bottom: BorderSide(color: Color(0xFF265036), width: 1),
+                bottom: BorderSide(color: festival.loginBorder, width: 1),
               ),
             ),
             child: Row(

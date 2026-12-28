@@ -6,6 +6,7 @@ import '../../services/subscription_service.dart';
 import '../../state/auth_provider.dart';
 import '../../state/auth_state.dart';
 import '../../state/server_order_provider.dart';
+import '../common/due_date_reminder_banner.dart';
 import '../common/exit_confirmation_dialog.dart';
 import 'views/customer_ordering_view.dart';
 import 'views/table_context_view.dart';
@@ -70,7 +71,7 @@ class _ServerHomeScreenState extends ConsumerState<ServerHomeScreen> {
           return;
         }
         if (orderState.currentStep == ServerViewStep.customerOrdering) {
-          ref.read(serverOrderProvider.notifier).returnToTableContext();
+          CustomerOrderingView.confirmBack(context, ref, orderState);
           return;
         }
         if (orderState.currentStep == ServerViewStep.tableContext) {
@@ -89,6 +90,9 @@ class _ServerHomeScreenState extends ConsumerState<ServerHomeScreen> {
               isDrawerOpen: _isDrawerOpen,
               onToggleDrawer: _toggleDrawer,
             ),
+
+            // Non-blocking Monthly Payment Due Date Reminder (when enabled)
+            const DueDateReminderBanner(),
 
             // ─── 2. Main Content Area ────────────────────────────────────────
             Expanded(

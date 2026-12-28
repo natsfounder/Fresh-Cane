@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
 import '../../services/subscription_service.dart';
+import '../../services/theme_service.dart';
 import '../../state/admin_provider.dart';
 import '../../state/admin_state.dart';
 import '../../state/auth_provider.dart';
+import '../common/due_date_reminder_banner.dart';
 import '../common/exit_confirmation_dialog.dart';
 import '../common/user_profile_badge.dart';
 import 'views/admin_audit_logs_view.dart';
 import 'views/admin_dashboard_view.dart';
 import 'views/admin_expenses_view.dart';
 import 'views/admin_menu_view.dart';
+import 'views/admin_receipts_view.dart';
 import 'views/admin_reports_view.dart';
 import 'views/admin_settings_view.dart';
 import 'views/admin_staff_view.dart';
@@ -45,11 +48,13 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
     {'title': 'Staff & Access', 'icon': Icons.manage_accounts_outlined, 'activeIcon': Icons.manage_accounts},
     {'title': 'Audit Logs', 'icon': Icons.security_outlined, 'activeIcon': Icons.security},
     {'title': 'Settings', 'icon': Icons.settings_outlined, 'activeIcon': Icons.settings},
+    {'title': 'Receipt', 'icon': Icons.receipt_outlined, 'activeIcon': Icons.receipt},
   ];
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(adminProvider);
+    final festival = ref.watch(activeFestivalThemeProvider);
     final notifier = ref.read(adminProvider.notifier);
 
     // Guard: Listen for software freeze to redirect to warning screen
@@ -91,7 +96,7 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
         await ExitConfirmationDialog.show(context);
       },
       child: Scaffold(
-        backgroundColor: AppColors.surface,
+        backgroundColor: festival.surfaceTint,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -110,8 +115,8 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
               return Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: CircleAvatar(
-                  backgroundColor: AppColors.primaryLight,
-                  child: const Icon(Icons.admin_panel_settings_rounded, color: AppColors.primaryGreen, size: 20),
+                  backgroundColor: festival.primaryLight,
+                  child: Icon(Icons.admin_panel_settings_rounded, color: festival.primary, size: 20),
                 ),
               );
             }
@@ -175,35 +180,42 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
       drawer: MediaQuery.of(context).size.width < 900
           ? _buildDrawer(state, notifier)
           : null,
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final isWide = constraints.maxWidth >= 900;
+      body: Column(
+        children: [
+          const DueDateReminderBanner(),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth >= 900;
 
-          if (isWide) {
-            return Row(
-              children: [
-                // Desktop / Tablet Sidebar Navigation
-                _buildSidebar(state, notifier),
-                VerticalDivider(width: 1, color: Colors.grey.shade200),
-                // Main Content View
-                Expanded(
-                  child: _buildCurrentView(state.selectedNavIndex),
-                ),
-              ],
-            );
-          } else {
-            // Mobile / Compact View
-            return Column(
-              children: [
-                // Quick Navigation Horizontal Strip on Mobile
-                _buildMobileNavStrip(state, notifier),
-                Expanded(
-                  child: _buildCurrentView(state.selectedNavIndex),
-                ),
-              ],
-            );
-          }
-        },
+                if (isWide) {
+                  return Row(
+                    children: [
+                      // Desktop / Tablet Sidebar Navigation
+                      _buildSidebar(state, notifier),
+                      VerticalDivider(width: 1, color: Colors.grey.shade200),
+                      // Main Content View
+                      Expanded(
+                        child: _buildCurrentView(state.selectedNavIndex),
+                      ),
+                    ],
+                  );
+                } else {
+                  // Mobile / Compact View
+                  return Column(
+                    children: [
+                      // Quick Navigation Horizontal Strip on Mobile
+                      _buildMobileNavStrip(state, notifier),
+                      Expanded(
+                        child: _buildCurrentView(state.selectedNavIndex),
+                      ),
+                    ],
+                  );
+                }
+              },
+            ),
+          ),
+        ],
       ),
       ),
     );
@@ -227,6 +239,8 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
         return const AdminAuditLogsView();
       case 7:
         return const AdminSettingsView();
+      case 8:
+        return const AdminReceiptsView();
       default:
         return const AdminDashboardView();
     }

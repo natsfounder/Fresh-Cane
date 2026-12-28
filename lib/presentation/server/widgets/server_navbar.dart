@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../today_orders_screen.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/responsive.dart';
+import '../../../services/theme_service.dart';
 import '../../common/user_profile_badge.dart';
 
 /// Top Navbar for the Fresh Cane Server flow.
@@ -31,16 +32,17 @@ class _ServerNavbarState extends ConsumerState<ServerNavbar> {
   @override
   Widget build(BuildContext context) {
     final navHeight = Responsive.navbarHeight(context);
+    final festival = ref.watch(activeFestivalThemeProvider);
 
     return Container(
       height: navHeight,
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: const BoxDecoration(
-        color: Color(0xFF0F2E1E),
+      decoration: BoxDecoration(
+        color: festival.primaryDark,
         border: Border(
-          bottom: BorderSide(color: Color(0xFF265036), width: 1),
+          bottom: BorderSide(color: festival.loginBorder, width: 1),
         ),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: Color(0x33000000),
             blurRadius: 8,
@@ -84,32 +86,36 @@ class _ServerNavbarState extends ConsumerState<ServerNavbar> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Logo with subtle green glow
+                // Logo with subtle themed glow
                 Container(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.secondaryGreen.withValues(alpha: 0.3),
+                        color: festival.accent.withValues(alpha: 0.35),
                         blurRadius: 12,
                         spreadRadius: 1,
                       ),
                     ],
                   ),
-                  child: Image.asset(
-                    'assets/images/fresh_cane_logo.png',
-                    height: 28,
-                    errorBuilder: (_, _, _) => Container(
-                      width: 28,
+                  child: ClipOval(
+                    child: Image.asset(
+                      festival.iconAssetPath,
                       height: 28,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF2D6A4F),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.eco_rounded,
-                        color: Colors.white,
-                        size: 16,
+                      width: 28,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: festival.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          festival.icon,
+                          color: Colors.white,
+                          size: 16,
+                        ),
                       ),
                     ),
                   ),

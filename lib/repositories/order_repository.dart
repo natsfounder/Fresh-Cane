@@ -74,11 +74,7 @@ class OrderRepository {
         .stream(primaryKey: ['id'])
         .order('table_number')
         .asyncMap((_) async {
-          try {
-            return await fetchTables();
-          } catch (_) {
-            return [];
-          }
+          return await fetchTables();
         });
   }
 

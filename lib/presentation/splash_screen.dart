@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_text_styles.dart';
 import '../services/subscription_service.dart';
+import '../services/theme_service.dart';
 import '../state/auth_provider.dart';
 import '../state/auth_state.dart';
 
@@ -176,6 +177,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
+    final festival = ref.watch(activeFestivalThemeProvider);
 
     ref.listen<AuthState>(authProvider, (_, next) {
       _evaluateNavigation(next);
@@ -186,22 +188,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         authState.status == AuthStatus.unsupportedRole;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF081C15),
+      backgroundColor: festival.splashOuter,
       body: Stack(
         children: [
           // Background Gradient
           Container(
             width: double.infinity,
             height: double.infinity,
-            decoration: const BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment.center,
-                radius: 1.1,
-                colors: [
-                  Color(0xFF1B4332),
-                  Color(0xFF081C15),
-                ],
-              ),
+            decoration: BoxDecoration(
+              gradient: festival.splashGradient,
             ),
           ),
 
@@ -250,7 +245,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: AppColors.secondaryGreen.withValues(
+                                color: festival.accent.withValues(
                                   alpha: _entranceController.isCompleted
                                       ? (_pulseController.value * 0.25 + 0.1)
                                       : 0.1,
@@ -267,12 +262,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.secondaryGreen.withValues(alpha: 0.45),
+                                  color: festival.accent.withValues(alpha: 0.45),
                                   blurRadius: glowRadius,
                                   spreadRadius: 8,
                                 ),
                                 BoxShadow(
-                                  color: const Color(0xFF52B788).withValues(alpha: 0.25),
+                                  color: festival.primary.withValues(alpha: 0.35),
                                   blurRadius: glowRadius * 1.5,
                                   spreadRadius: 14,
                                 ),
@@ -285,12 +280,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     },
                     child: ClipOval(
                       child: Image.asset(
-                        'assets/images/fresh_cane_logo.png',
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => const Icon(
-                          Icons.local_drink_rounded,
-                          size: 76,
-                          color: AppColors.secondaryLight,
+                        festival.iconAssetPath,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => Image.asset(
+                          'assets/images/fresh_cane_logo.png',
+                          fit: BoxFit.contain,
                         ),
                       ),
                     ),
@@ -318,11 +312,36 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                               Text(
                                 'PURE · FRESH · HEALTHY',
                                 style: AppTextStyles.caption.copyWith(
-                                  color: AppColors.secondaryLight.withValues(alpha: 0.85),
+                                  color: festival.accentLight.withValues(alpha: 0.9),
                                   letterSpacing: 3.0,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
+                              if (festival.greeting.isNotEmpty) ...[
+                                const SizedBox(height: 14),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: festival.accent.withValues(alpha: 0.22),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                      color: festival.accent.withValues(alpha: 0.65),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    festival.greeting,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.5,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ),
@@ -330,12 +349,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     },
                   ),
                   const SizedBox(height: 36),
-                  const SizedBox(
+                  SizedBox(
                     width: 24,
                     height: 24,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
-                      color: AppColors.secondaryGreen,
+                      color: festival.accent,
                     ),
                   ),
                 ],
