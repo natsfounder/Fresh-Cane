@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/responsive.dart';
 import '../../../models/models.dart';
+import '../../../services/theme_service.dart';
 import '../../../state/server_order_provider.dart';
 
 /// Step 1 / Default Landing Screen: Tables Screen.
@@ -49,6 +50,7 @@ class _TableSelectionViewState extends ConsumerState<TableSelectionView> {
   @override
   Widget build(BuildContext context) {
     final orderState = ref.watch(serverOrderProvider);
+    final festival = ref.watch(activeFestivalThemeProvider);
     final allTables = orderState.tables;
 
     final filteredTables = allTables.where((t) {
@@ -60,7 +62,8 @@ class _TableSelectionViewState extends ConsumerState<TableSelectionView> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F5F2),
+      backgroundColor:
+          festival.isDefault ? const Color(0xFFF3F5F2) : festival.surfaceTint,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -7,6 +7,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/responsive.dart';
 import '../../../core/utils/date_time_utils.dart';
 import '../../../models/models.dart';
+import '../../../services/theme_service.dart';
 import '../../../state/server_order_provider.dart';
 import '../widgets/add_customer_dialog.dart';
 import '../widgets/cancel_order_dialog.dart';
@@ -25,6 +26,7 @@ class TableContextView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final orderState = ref.watch(serverOrderProvider);
+    final festival = ref.watch(activeFestivalThemeProvider);
     final table = orderState.activeTable;
     final sessionDetails = orderState.activeSessionDetails;
     final isLoading = orderState.isLoading;
@@ -40,7 +42,7 @@ class TableContextView extends ConsumerWidget {
     final activeTotal = sessionDetails?.activeTotal ?? 0.0;
 
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: festival.surfaceTint,
       body: SafeArea(
         child: Column(
           children: [
@@ -56,9 +58,9 @@ class TableContextView extends ConsumerWidget {
                     vertical: Responsive.value(context,
                         mobile: 8.0, tablet: 14.0),
                   ),
-                  decoration: const BoxDecoration(
-                    gradient: AppColors.primaryGradient,
-                    boxShadow: [
+                  decoration: BoxDecoration(
+                    gradient: festival.primaryGradient,
+                    boxShadow: const [
                       BoxShadow(
                         color: Color(0x30000000),
                         blurRadius: 8,

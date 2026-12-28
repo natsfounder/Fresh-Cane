@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/responsive.dart';
 import '../../../models/models.dart';
+import '../../../services/theme_service.dart';
 import '../../../state/server_order_provider.dart';
 import '../widgets/item_customization_modal.dart';
 import '../widgets/order_review_dialog.dart';
@@ -23,7 +24,13 @@ import '../../common/product_image_widget.dart';
 class CustomerOrderingView extends ConsumerWidget {
   const CustomerOrderingView({super.key});
 
-  void _handleBack(BuildContext context, WidgetRef ref, ServerOrderState state) {
+  /// Handles back navigation from the ordering screen, showing a confirmation
+  /// dialog if the cart contains unplaced items or unsaved edits.
+  static void confirmBack(
+    BuildContext context,
+    WidgetRef ref,
+    ServerOrderState state,
+  ) {
     HapticFeedback.lightImpact();
     if (state.cart.isNotEmpty) {
       final isEditing = state.isEditingOrder;
@@ -70,6 +77,10 @@ class CustomerOrderingView extends ConsumerWidget {
     } else {
       ref.read(serverOrderProvider.notifier).returnToTableContext();
     }
+  }
+
+  void _handleBack(BuildContext context, WidgetRef ref, ServerOrderState state) {
+    confirmBack(context, ref, state);
   }
 
   void _handleReviewOrder(BuildContext context, WidgetRef ref) async {
@@ -496,12 +507,13 @@ class _CategoryLeftPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final orderState = ref.watch(serverOrderProvider);
+    final festival = ref.watch(activeFestivalThemeProvider);
     final categories = orderState.categories;
     final selectedCategoryId = orderState.selectedCategoryId;
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF0F2E1E),
+      decoration: BoxDecoration(
+        color: festival.primaryDark,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -512,9 +524,9 @@ class _CategoryLeftPanel extends ConsumerWidget {
               horizontal: isCompact ? 10 : 14,
               vertical: 13,
             ),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
-                bottom: BorderSide(color: Color(0xFF265036), width: 1),
+                bottom: BorderSide(color: festival.loginBorder, width: 1),
               ),
             ),
             child: Text(
@@ -548,7 +560,7 @@ class _CategoryLeftPanel extends ConsumerWidget {
 
                 return Material(
                   color: isSelected
-                      ? const Color(0xFF266540)
+                      ? festival.primary
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
                   child: InkWell(

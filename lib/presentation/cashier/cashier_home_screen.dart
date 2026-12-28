@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../services/subscription_service.dart';
+import '../../services/theme_service.dart';
 import '../../state/cashier_provider.dart';
 import '../../state/cashier_state.dart';
+import '../common/due_date_reminder_banner.dart';
 import '../common/exit_confirmation_dialog.dart';
 import '../common/user_profile_badge.dart';
 import 'views/cashier_expenses_view.dart';
@@ -39,6 +41,7 @@ class CashierHomeScreen extends ConsumerWidget {
     });
 
     final cashierState = ref.watch(cashierProvider);
+    final festival = ref.watch(activeFestivalThemeProvider);
     final notifier = ref.read(cashierProvider.notifier);
     final mode = cashierState.activeMode;
     final size = MediaQuery.of(context).size;
@@ -55,12 +58,12 @@ class CashierHomeScreen extends ConsumerWidget {
         await ExitConfirmationDialog.show(context);
       },
       child: Scaffold(
-        backgroundColor: AppColors.backgroundLight,
+        backgroundColor: festival.surfaceTint,
       drawer: const CashierDrawer(),
       appBar: AppBar(
         flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: AppColors.forestHeaderGradient,
+          decoration: BoxDecoration(
+            gradient: festival.primaryGradient,
           ),
         ),
         elevation: 0,
@@ -89,11 +92,11 @@ class CashierHomeScreen extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: AppColors.secondaryGreen,
+                  color: festival.accent,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.secondaryGreen.withValues(alpha: 0.3),
+                      color: festival.accent.withValues(alpha: 0.35),
                       blurRadius: 8,
                     ),
                   ],
@@ -197,7 +200,12 @@ class CashierHomeScreen extends ConsumerWidget {
             )
           : null,
 
-      body: _buildCurrentView(mode),
+      body: Column(
+        children: [
+          const DueDateReminderBanner(),
+          Expanded(child: _buildCurrentView(mode)),
+        ],
+      ),
       ),
     );
   }

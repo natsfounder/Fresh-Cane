@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/responsive.dart';
+import '../../../services/theme_service.dart';
 import '../../../state/auth_provider.dart';
 import '../views/cashier_today_bills_sheet.dart';
 
@@ -117,6 +118,7 @@ class CashierDrawer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final festival = ref.watch(activeFestivalThemeProvider);
     final staffProfile = ref.watch(currentStaffProfileProvider);
     final staffName = staffProfile?.fullName ?? 'Cashier Staff';
     final staffPhone = staffProfile?.phone;
@@ -124,14 +126,14 @@ class CashierDrawer extends ConsumerWidget {
 
     return Drawer(
       width: panelWidth,
-      backgroundColor: const Color(0xFF0F2E1E),
+      backgroundColor: festival.primaryDark,
       elevation: 16,
       child: SafeArea(
         child: Container(
-          decoration: const BoxDecoration(
-            color: Color(0xFF0F2E1E),
+          decoration: BoxDecoration(
+            color: festival.primaryDark,
             border: Border(
-              right: BorderSide(color: Color(0xFF265036), width: 1),
+              right: BorderSide(color: festival.loginBorder, width: 1),
             ),
           ),
           child: Column(
@@ -140,10 +142,10 @@ class CashierDrawer extends ConsumerWidget {
               // ─── 1. Header: Cashier Profile ───────────────────────────────────
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-                decoration: const BoxDecoration(
-                  color: Color(0xFF133824),
+                decoration: BoxDecoration(
+                  color: festival.loginCard,
                   border: Border(
-                    bottom: BorderSide(color: Color(0xFF265036), width: 1),
+                    bottom: BorderSide(color: festival.loginBorder, width: 1),
                   ),
                 ),
                 child: Row(

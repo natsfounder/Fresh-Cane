@@ -89,18 +89,30 @@ class ServerOrderNotifier extends Notifier<ServerOrderState> {
           );
           newActiveTable = found;
 
-          // If the active table was closed and is now available:
-          if (!newActiveTable.isOccupied) {
-            state = state.copyWith(
-              tables: updatedTables,
-              activeTable: () => null,
-              activeSessionDetails: () => null,
-              selectedCustomer: () => null,
-              currentStep: ServerViewStep.tableSelection,
-            );
-            return;
+          final isTableLive =
+              newActiveTable.isOccupied || newActiveTable.status == 'billing';
+          final hasActiveDbSession =
+              state.activeSessionDetails?.sessionId != null &&
+                  state.activeSessionDetails!.sessionId!.isNotEmpty;
+          final isOrderingOrDrafting =
+              state.currentStep == ServerViewStep.customerOrdering ||
+                  state.cart.isNotEmpty;
+
+          // Only auto-return to table selection if a REAL DB session was closed
+          // and the server is NOT actively taking or drafting an order.
+          if (!isTableLive) {
+            if (hasActiveDbSession && !isOrderingOrDrafting) {
+              state = state.copyWith(
+                tables: updatedTables,
+                activeTable: () => null,
+                activeSessionDetails: () => null,
+                selectedCustomer: () => null,
+                currentStep: ServerViewStep.tableSelection,
+              );
+              return;
+            }
           } else {
-            // Table is occupied: trigger silent session sync
+            // Table has an active or billing session: trigger silent session sync
             _handleSilentSessionRefresh();
           }
         }
@@ -189,7 +201,10 @@ class ServerOrderNotifier extends Notifier<ServerOrderState> {
           orElse: () => newActiveTable!,
         );
         newActiveTable = found;
-        if (!newActiveTable.isActive) {
+        final isOrderingOrDrafting =
+            state.currentStep == ServerViewStep.customerOrdering ||
+                state.cart.isNotEmpty;
+        if (!newActiveTable.isActive && !isOrderingOrDrafting) {
           state = state.copyWith(
             tables: updatedTables,
             activeTable: () => null,
@@ -214,12 +229,39 @@ class ServerOrderNotifier extends Notifier<ServerOrderState> {
     if (!_mounted || state.activeTable == null) return;
     try {
       final activeTableId = state.activeTable!.id;
-      final session = await _repository.fetchActiveTableSession(activeTableId);
-      if (!_mounted) return;
+      final hasActiveDbSession =
+          state.activeSessionDetails?.sessionId != null &&
+              state.activeSessionDetails!.sessionId!.isNotEmpty;
+      final pendingCustomers = state.activeSessionDetails?.customers
+              .where((c) => c.id.startsWith('pending_'))
+              .toList() ??
+          const <SessionCustomer>[];
 
-      // If all customers settled and table is no longer active:
-      if (session.customers.isEmpty && !session.isActive) {
+      final session = await _repository.fetchActiveTableSession(activeTableId);
+      if (!_mounted || state.activeTable?.id != activeTableId) return;
+
+      // Ignore empty/no-session results while the server only has a local draft
+      // (an available table opened with optional pending customers, before first order).
+      if (!hasActiveDbSession &&
+          (session.sessionId == null || session.sessionId!.isEmpty)) {
+        return;
+      }
+
+      final isOrderingOrDrafting =
+          state.currentStep == ServerViewStep.customerOrdering ||
+              state.cart.isNotEmpty;
+
+      // If all customers settled and the real DB session is no longer active or billing:
+      final sessionEnded =
+          session.customers.isEmpty && !session.isActive && !session.isBilling;
+
+      if (sessionEnded) {
+        // Never abruptly kick the server out mid-order; let them stay until they go back or submit.
+        if (isOrderingOrDrafting) {
+          return;
+        }
         final tables = await _repository.fetchTables();
+        if (!_mounted || state.activeTable?.id != activeTableId) return;
         state = state.copyWith(
           tables: tables,
           activeTable: () => null,
@@ -230,12 +272,27 @@ class ServerOrderNotifier extends Notifier<ServerOrderState> {
       } else {
         SessionCustomer? newSelectedCust = state.selectedCustomer;
         if (newSelectedCust != null &&
-            !session.customers.any((c) => c.id == newSelectedCust!.id)) {
-          newSelectedCust = session.customers.isNotEmpty ? session.customers.first : null;
+            !newSelectedCust.id.startsWith('pending_') &&
+            !session.customers.any((c) => c.id == newSelectedCust!.id) &&
+            !isOrderingOrDrafting) {
+          newSelectedCust =
+              session.customers.isNotEmpty ? session.customers.first : null;
         }
 
+        // Preserve any unsaved local pending customers during background refreshes.
+        final updatedSession = pendingCustomers.isEmpty
+            ? session
+            : session.copyWith(
+                customers: [
+                  ...session.customers,
+                  ...pendingCustomers.where(
+                    (p) => !session.customers.any((c) => c.id == p.id),
+                  ),
+                ],
+              );
+
         state = state.copyWith(
-          activeSessionDetails: () => session,
+          activeSessionDetails: () => updatedSession,
           selectedCustomer: () => newSelectedCust,
         );
       }

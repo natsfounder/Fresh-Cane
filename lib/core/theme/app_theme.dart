@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 import 'app_text_styles.dart';
+import 'festival_theme.dart';
 
 /// Design system and theme definitions for Fresh Cane POS.
 ///
@@ -71,21 +72,30 @@ class AppTheme {
   static List<BoxShadow> get elevationHigh => AppColors.shadowLarge;
 
   // ─── Theme Data ────────────────────────────────────────────────────────────
-  static ThemeData get lightTheme {
+  static ThemeData get lightTheme => buildTheme(FestivalThemeConfig.defaultConfig);
+
+  /// Builds the app ThemeData dynamically for the active [FestivalThemeConfig].
+  /// Keeps semantic status colors (error red, etc.) clear and high-contrast.
+  static ThemeData buildTheme(FestivalThemeConfig festival) {
+    final primary = festival.primary;
+    final primaryDark = festival.primaryDark;
+    final accent = festival.accent;
+    final surface = festival.surfaceTint;
+
     return ThemeData(
       useMaterial3: true,
       textTheme: AppTextStyles.textTheme,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.primaryGreen,
-        primary: AppColors.primaryGreen,
-        secondary: AppColors.secondaryGreen,
-        surface: AppColors.surface,
+        seedColor: primary,
+        primary: primary,
+        secondary: accent,
+        surface: surface,
         error: AppColors.error,
         brightness: Brightness.light,
       ),
-      scaffoldBackgroundColor: AppColors.surface,
+      scaffoldBackgroundColor: surface,
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.primaryDark,
+        backgroundColor: primaryDark,
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
@@ -95,6 +105,23 @@ class AppTheme {
           color: Colors.white,
           letterSpacing: 0.2,
         ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: primary,
+        foregroundColor: Colors.white,
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: primary,
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return Colors.white;
+          return null;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return primary;
+          return null;
+        }),
       ),
       cardTheme: CardThemeData(
         color: AppColors.cardSurface,
@@ -119,8 +146,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide:
-              const BorderSide(color: AppColors.primaryGreen, width: 1.5),
+          borderSide: BorderSide(color: primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
@@ -153,7 +179,7 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primaryGreen,
+          backgroundColor: primary,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
@@ -169,7 +195,7 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primaryDark,
+          foregroundColor: primaryDark,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
@@ -183,7 +209,7 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.primaryGreen,
+          foregroundColor: primary,
           textStyle: GoogleFonts.outfit(
             fontSize: 13,
             fontWeight: FontWeight.w600,
